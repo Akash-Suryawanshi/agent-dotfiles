@@ -102,3 +102,15 @@ Triggers (any of these in user request → invoke the skill first):
 - Count additions + deletions, including tests/docs; identify generated bulk without hiding it or compressing code to meet the budget.
 - Stack dependent PRs against the previous branch; keep each step testable and rebase/retarget descendants after merges.
 - Self-review and run relevant checks; describe behavior, validation, and limitations briefly. Keep unfinished work in draft; the user reviews and merges.
+
+### Pull request descriptions
+
+Write for a reviewer who has two minutes. Plain words, short sentences, no narrative of how the work was done.
+
+- **Description:** one or two sentences: what changes and why.
+- **Where in the flow:** a small text diagram of the code path with the changed step marked. Add a file → change table only when several files move.
+- **Effect on the pipeline:** one line per stage of the whole system, saying what changes and what does not. Say "unchanged" explicitly. Put behaviour changes and anything breaking first.
+- **Testing:** the commands and their real results in one or two lines; state what was not tested.
+- Keep the repository's template headings; leave a heading as "N/A" instead of filling it with prose.
+- Leave out: commit history, review history, alternatives considered, and anything already visible in the diff.
+- Target: the whole description fits on one screen (about 25 lines of text besides the diagram). Check every claim against the diff before posting.
