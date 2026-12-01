@@ -23,6 +23,7 @@ travels with you.
 │   ├── fix-github-issue.md
 │   └── prev-commits.md
 ├── agents/                user-scope subagent definitions (drop .md files here)
+├── diary/                 daily diary of results: one script, static site (opt-in: ./setup.sh --diary)
 └── setup.sh               bootstrap script for a fresh machine
 ```
 

@@ -28,7 +28,7 @@ else
     mkdir -p "$CLAUDE_DIR"
 
     # Items to symlink into ~/.claude/
-    for item in settings.json CLAUDE.md skills commands hooks agents; do
+    for item in settings.json CLAUDE.md skills commands hooks agents diary; do
         source="$DOTFILES_DIR/$item"
         target="$CLAUDE_DIR/$item"
 
@@ -88,6 +88,19 @@ echo "  Add to ~/.bashrc / ~/.zshrc:"
 echo "    export JIRA_TICKET_PREFIX=\"XXX\"     # your project's ticket prefix"
 echo "    export JIRA_CLOUD_ID=\"<uuid>\"        # via atlassian MCP"
 echo "    export JIRA_DONE_TRANSITION_ID=31    # defaults to 31"
+
+# Optional: the daily diary of results (diary/README.md). Opt in with: ./setup.sh --diary
+echo ""
+case " $* " in
+    *" --diary "*)
+        echo "Installing the daily diary (config, folders, nightly cron line)..."
+        python3 "$DOTFILES_DIR/diary/diary.py" install
+        ;;
+    *)
+        echo "Optional: keep a daily diary of results (see diary/README.md):"
+        echo "  ./setup.sh --diary     # or: python3 diary/diary.py install --root ~/diary --timezone <zone>"
+        ;;
+esac
 
 echo ""
 echo "Done! Restart Claude Code to pick up changes."

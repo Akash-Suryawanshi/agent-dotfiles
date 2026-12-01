@@ -102,3 +102,18 @@ Triggers (any of these in user request → invoke the skill first):
 - Count additions + deletions, including tests/docs; identify generated bulk without hiding it or compressing code to meet the budget.
 - Stack dependent PRs against the previous branch; keep each step testable and rebase/retarget descendants after merges.
 - Self-review and run relevant checks; describe behavior, validation, and limitations briefly. Keep unfinished work in draft; the user reviews and merges.
+
+## Daily diary — record each result, with a picture
+
+When work produces a result (something now works, a number was measured, something was learned or decided, or something is blocked), record it once, at the moment it exists:
+
+```bash
+python3 ~/.claude/diary/diary.py add --kind works|measured|learned|decided|blocked \
+  --goal "<the outcome it serves>" --result "<one sentence: what is now true, with its number>" \
+  --evidence "<link, or where it can be checked>" --image <file> (--repo <name from the config> | --area <area>)
+```
+
+- **Show it.** Attach the one picture that shows the result (`--image`), or a pair (`--image before=<file> --image after=<file>`). Give numbers as `--value` with `--previous` so the build draws them. Never an image of text or code.
+- **Results only.** Never pull requests, tickets, commits or activity ("worked on…").
+- **Readers may have no access to the machine.** Never cite server paths in the sentence or the caption; a path belongs in `--evidence`, which is shown only when it is a link.
+- If there is no `~/.config/diary/config.json`, no diary is installed on this machine: skip this without comment. Setup and details: `diary/README.md` in the dotfiles repository.
