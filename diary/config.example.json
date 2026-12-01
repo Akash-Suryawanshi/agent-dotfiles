@@ -1,0 +1,13 @@
+{
+  "root": "~/diary",
+  "timezone": "Europe/Paris",
+  "build_time": "23:55",
+  "url": "/diary",
+  "repos": {
+    "my-project": {"path": "~/git/my-project", "area": "work"}
+  },
+  "served_areas": null,
+  "links": {},
+  "pages_copy": null,
+  "passcode": ""
+}
