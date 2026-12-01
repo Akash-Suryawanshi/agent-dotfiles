@@ -12,7 +12,7 @@
 set -euo pipefail
 
 SKILL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-STATE_DIR="$SKILL_DIR/state"
+STATE_DIR="/tmp/agent-html-response-$(id -u)"
 PID_FILE="$STATE_DIR/server.pid"
 LOG_FILE="$STATE_DIR/server.log"
 HOST="127.0.0.1"
@@ -20,6 +20,32 @@ PORT="8081"
 URL="http://$HOST:$PORT/"
 
 mkdir -p "$STATE_DIR/responses"
+
+# Reuse a known static viewer on 8081 without replacing its other routes.
+# The directory is discovered per machine and is never committed to dotfiles.
+if [[ -f "$STATE_DIR/publish-dir" ]]; then
+  IFS= read -r PUBLISH_DIR < "$STATE_DIR/publish-dir"
+  if [[ "$PUBLISH_DIR" != /* || ! -d "$PUBLISH_DIR" ]]; then
+    echo "html-response: publish-dir must name an existing absolute directory." >&2
+    exit 1
+  fi
+  shopt -s nullglob
+  pages=("$STATE_DIR"/responses/r-*.html)
+  if (( ${#pages[@]} == 0 )); then
+    echo "html-response: write a response page before publishing." >&2
+    exit 1
+  fi
+  if [[ "$(cd "$PUBLISH_DIR" && pwd -P)" != "$(cd "$STATE_DIR/responses" && pwd -P)" ]]; then
+    cp -- "${pages[@]}" "$PUBLISH_DIR/"
+  fi
+  latest="${pages[${#pages[@]}-1]}"
+  if curl -fsS --max-time 5 "$URL$(basename "$latest")" | cmp -s "$latest" -; then
+    echo "$URL"
+    exit 0
+  fi
+  echo "html-response: existing port-8081 viewer did not serve the published page." >&2
+  exit 1
+fi
 
 # Probe: is something serving our /version endpoint with our JSON shape?
 ours_running() {
@@ -36,7 +62,7 @@ fi
 
 # Port held by something foreign?
 if lsof -nP -iTCP:"$PORT" -sTCP:LISTEN >/dev/null 2>&1; then
-  echo "html-response: port $PORT is held by a non-html-response process. Reuse its static serving directory and verify the response URL; do not select another port." >&2
+  echo "html-response: port $PORT is held by a non-html-response process. Reuse its static serving directory via publish-dir, or resolve the conflict; response URLs must use port 8081." >&2
   lsof -nP -iTCP:"$PORT" -sTCP:LISTEN >&2 || true
   exit 2
 fi

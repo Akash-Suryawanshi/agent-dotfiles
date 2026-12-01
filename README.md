@@ -102,3 +102,32 @@ URL instead of replacing the service or choosing another port.
 
 The limits in `AGENTS.md` and `CLAUDE.md` are local defaults, not an industry standard.
 Sources: [Google](https://google.github.io/eng-practices/review/developer/small-cls.html), [GitHub](https://docs.github.com/en/pull-requests/concepts/helping-others-review-your-changes), [SmartBear](https://smartbear.com/learn/code-review/best-practices-for-peer-code-review/).
+## Codex HTML response guardrail
+
+Install `AGENTS.md` as `~/.codex/AGENTS.md` (merge existing guidance),
+copy `skills/html-response/` to `~/.codex/skills/html-response/`, and install
+`hooks/codex-html-response.py` as `~/.codex/hooks/html-response.py`.
+Merge `hooks/codex-html-response.json` into `~/.codex/hooks.json`, preserving
+existing events. Open `/hooks` in Codex to review and trust the three hooks.
+New or changed hook definitions are skipped until trusted.
+
+The hooks remind on `SessionStart` and `UserPromptSubmit`, and check local HTML
+delivery on `Stop`. One correction is requested before retries stop to avoid a
+loop. Visual correctness and remote browser access require separate checks.
+Pages use Georgia/Times, 19px text, 1.7 line spacing, a light background, and
+inline diagrams. Runtime pages live outside the repository at
+`/tmp/agent-html-response-<uid>/responses/`; the viewer always uses localhost port 8081. If an existing static viewer
+already owns that port, record its verified absolute serving directory in
+`/tmp/agent-html-response-<uid>/publish-dir`. The starter publishes pages there
+and verifies the latest page without replacing the existing service.
+
+Run the focused hook checks with `python3 -m unittest discover -s tests`.
+
+## Shared engineering rules
+
+`CLAUDE.md` and `AGENTS.md` contain the same Software engineering discipline
+section. Keep it identical when updating either file. Merge that section into
+the installed `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`, preserving local
+guidance; these may be separate copies rather than symlinks. Verify all four
+sections match, and start fresh sessions to check instruction loading. Markdown
+rules guide behavior; project CI and code review provide separate checks.
