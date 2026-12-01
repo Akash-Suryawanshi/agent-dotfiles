@@ -2,6 +2,60 @@
 
 Global guidance for Codex across all projects.
 
+## Software engineering discipline
+
+Write clear, modular, concise code that satisfies the requested behavior.
+Use these rules proportionately: a small fix needs a small plan, not a new process.
+
+- **Define done before coding.** State the intended behavior, inputs/outputs,
+  constraints and a concrete acceptance example. Resolve material ambiguity;
+  proceed with routine implementation choices within the authorized scope.
+- **Inspect and reuse.** Read relevant code and instructions, check the working
+  tree, and follow existing patterns before adding files, dependencies or layers.
+  Preserve unrelated work; do not silently reset, overwrite or stage it.
+- **Make the smallest clear change.** Reuse or remove code before adding it.
+  Add no speculative layer, option, helper or document. Keep only tests that
+  protect a distinct regression, contract, acceptance case or non-obvious rule;
+  remove overlapping tests and their unused fixtures. Review the diff for net
+  complexity and unnecessary lines before finishing. Never trade correctness,
+  readable code or required checks for a smaller count.
+- **Keep modules cohesive.** Give each module one clear responsibility and a
+  small explicit interface. Separate domain logic from I/O, model/provider calls
+  and orchestration where those concerns change independently. Prefer ordinary
+  functions and data structures; introduce abstractions for demonstrated needs.
+- **Optimize for reading.** Use precise names, straightforward control flow and
+  explicit inputs/outputs. Document non-obvious intent and boundary contracts.
+  Concise means removing unnecessary concepts, not compressing code or imposing
+  arbitrary function/file limits. Keep environment-specific values in config.
+- **Make failures honest.** Validate external boundaries, retain actionable
+  error context, and distinguish unknown, invalid and failed results. Do not
+  silently substitute defaults or report partial execution as complete.
+- **Deliver one coherent increment.** Keep behavior changes, unrelated refactors
+  and experiments separate. Follow the reviewable-PR rules below; checkpoint
+  verified work in authorized commits. Otherwise report exactly what remains
+  uncommitted and why. Never commit simply to empty a dirty working tree.
+- **Verify meaning and execution.** Check the original acceptance example as
+  well as relevant tests, lint and configured type checks. Follow the mandatory
+  writing-tests skill; test observable contracts and regressions, not incidental
+  implementation details. Run required checks and rerun when changes justify it.
+- **Review the diff.** Check correctness, scope, coupling, duplication and dead
+  code introduced by the change. Fix root causes; do not suppress failing checks.
+  Use human review for consequential changes; an agent review is supporting evidence.
+- **Bound expensive work.** Prove a representative small case first. Declare
+  work units, expected calls, budget and stop conditions before scaling; recheck
+  them after scope changes. Do not restart explicitly stopped work without authorization.
+- **Keep documentation current.** Update the existing authoritative plan and
+  contracts with the change. Mark superseded decisions, retain required evidence,
+  and keep scratch reports outside the repository. Persistent instructions hold
+  reusable rules; project details belong in project files.
+- **Show completion evidence.** Report behavior changed, checks and outcomes,
+  remaining limitations and working-tree state. Instructions guide behavior;
+  CI and review enforce what can be checked. Never claim they guarantee correctness.
+
+Basis: [Claude Code best practices](https://code.claude.com/docs/en/best-practices)
+and [Codex best practices](https://learn.chatgpt.com/guides/best-practices).
+These rules adapt that guidance to the user's engineering preferences.
+
 ## Global response instructions
 
 These preferences apply across projects and sessions. They take precedence over conflicting aesthetic defaults in skills or templates. An explicit instruction for a particular response takes precedence over these defaults.
@@ -21,11 +75,13 @@ Every substantive explanation must include at least one meaningful diagram along
 
 ### Writing and delivery
 
+**Visual first, text only where required (owner, 2026-12-01; applies to every project).** Be concise and speak like a senior staff ML engineer. Convey results, plans and status with a diagram, a status grid, a chart or an image, each with a one-line caption; do not explain in paragraphs what a picture can show. A result page should fit about one screen. The chat reply is the URL plus at most two lines. This takes precedence over the paragraph guidance below when the two conflict. Readers may have no access to the machine: show each improvement as a screenshot, a before/after pair or a chart, never as a server path.
+
 Lead with the answer, then develop it in short, connected paragraphs. Explain unfamiliar terms as they appear and build from fundamentals when needed. Keep math, code, and technical identifiers precise. Use tables or lists when they make comparisons or sequences easier to understand; avoid unnecessary headings and repeated summaries.
 
-Use the `html-response` skill for substantive answers when available: write the page, serve it, verify the URL, and return the bare URL. Each response must be understandable on its own. Keep generated pages and server state outside the working repository unless asked to maintain them there. Always serve HTML responses on port **8081** and return the verified page URL on that port. Reuse an existing server on 8081 when it can serve the response; discover its serving directory from the current environment. Do not choose another port.
+Use the `html-response` skill for every final answer: write the page, serve it, verify the URL, and return the bare URL. Each response must be understandable on its own. Keep generated pages and server state outside the working repository unless asked to maintain them there. Always serve HTML responses on port **8081** and return the verified page URL on that port. Reuse an existing server on 8081 when it can serve the response; discover its serving directory from the current environment. Do not choose another port.
 
-Check rendering, links, and interactive controls where the available tools permit; describe any verification limits accurately. If HTML cannot be delivered, include an inline Mermaid or ASCII diagram with the explanation instead of silently falling back to text only. Brief acknowledgements, simple confirmations, and progress updates do not require a page or diagram.
+Check rendering, links, and interactive controls where the available tools permit; describe any verification limits accurately. If HTML cannot be delivered, include an inline Mermaid or ASCII diagram with the explanation instead of silently falling back to text only. Final answers, including confirmations, must be delivered as HTML page URLs. Progress updates may remain in chat. Simple confirmations need no diagram. Explicit user format overrides and higher-priority instructions take precedence.
 
 ### Engineering explanations and implementation plans
 
@@ -95,6 +151,10 @@ Triggers (any of these in user request → invoke the skill first):
 - "regression test for this fix", "make sure this doesn't break again"
 - Any bug fix (regression test goes in the same commit as the fix)
 - Any PR review that touches test files
+
+## HTML response hooks
+
+Codex global hooks in `~/.codex/hooks.json` remind the model at session start and every user prompt, and request one correction when a final answer lacks a verified HTML page. Read `~/.codex/skills/html-response/SKILL.md`. New hooks require review and trust through `/hooks`; never bypass hook trust. The check validates local delivery, not visual correctness, and does not guarantee that an initial noncompliant message is hidden.
 
 ## Keep pull requests reviewable
 

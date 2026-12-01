@@ -30,7 +30,7 @@ from pathlib import Path
 HOST = "127.0.0.1"
 PORT = 8081
 SKILL_ROOT = Path(__file__).resolve().parent
-STATE_DIR = SKILL_ROOT / "state"
+STATE_DIR = Path(f"/tmp/agent-html-response-{os.getuid()}")
 RESPONSES_DIR = STATE_DIR / "responses"
 PID_FILE = STATE_DIR / "server.pid"
 LOG_FILE = STATE_DIR / "server.log"
@@ -71,31 +71,20 @@ def render_index() -> bytes:
         )
     body = "\n".join(rows) if rows else (
         '<tr><td colspan="2" style="color:var(--ink-3);padding:20px;text-align:center;">'
-        "no responses yet — Claude will write the first one here</td></tr>"
+        "no responses yet — The next response will appear here</td></tr>"
     )
     return (
         f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <title>html-response · all responses</title>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root {{
-  --bg:#0A0907; --surface:rgba(255,255,255,.025); --border:rgba(212,171,104,.08);
-  --ink:#F0EBE0; --ink-2:rgba(240,235,224,.62); --ink-3:rgba(240,235,224,.38);
-  --gold:#D4AB68;
-}}
-body{{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;margin:0;padding:64px 32px;}}
-.r-page{{max-width:920px;margin:0 auto;}}
-.r-eyebrow{{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-3);margin-bottom:18px;}}
-h1{{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:500;font-size:42px;margin:0 0 24px;background:linear-gradient(180deg,#F8F1E3,var(--gold));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}}
-table{{width:100%;border-collapse:collapse;margin-top:24px;}}
-th,td{{text-align:left;padding:12px 14px;border-bottom:1px solid var(--border);}}
-th{{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-3);font-weight:500;}}
-td{{color:var(--ink-2);}}
-a{{color:var(--gold);text-decoration:none;}} a:hover{{text-decoration:underline;}}
-.ts{{font-family:'JetBrains Mono',monospace;font-size:12.5px;}}
-.r-footer{{margin-top:64px;font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);}}
-.r-footer a{{color:var(--ink-3);}} .r-footer a:hover{{color:var(--gold);}}
+body{{background:#faf9f6;color:#242424;font:19px/1.7 Georgia,'Times New Roman',serif;margin:0;padding:40px 24px;}}
+.r-page{{max-width:900px;margin:auto;}}
+h1{{font-weight:400;}}
+a{{color:#375f83;}}
+table{{width:100%;border-collapse:collapse;}}
+th,td{{text-align:left;padding:12px;border-bottom:1px solid #d8d5ce;}}
+.r-footer{{margin-top:40px;}}
 </style></head><body>
 <div class="r-page">
   <div class="r-eyebrow">html-response · history</div>
@@ -189,18 +178,13 @@ def render_empty_landing() -> bytes:
     return (
         """<!doctype html><html><head><meta charset="utf-8">
 <title>html-response · ready</title>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&family=Inter:wght@400&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
-body{background:#0A0907;color:#F0EBE0;font-family:Inter,system-ui,sans-serif;margin:0;
-     min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:32px;}
-.eyebrow{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:rgba(240,235,224,.38);margin-bottom:18px;}
-h1{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:500;font-size:42px;margin:0 0 12px;background:linear-gradient(180deg,#F8F1E3,#D4AB68);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
-p{color:rgba(240,235,224,.62);max-width:48ch;margin:0 auto;}
-.hint{margin-top:32px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:rgba(240,235,224,.38);}
+body{background:#faf9f6;color:#242424;font:19px/1.7 Georgia,'Times New Roman',serif;margin:40px auto;max-width:900px;padding:24px;}
+h1{font-weight:400;}
 </style></head><body><div>
 <div class="eyebrow">html-response · ready</div>
 <h1>waiting for the first response</h1>
-<p>The server is up on port 8081. Claude will write the first response into <code>state/responses/</code> and this page will refresh.</p>
+<p>The server is up on port 8081. The next HTML answer will appear here and this page will refresh.</p>
 <div class="hint">port 8081 · stdlib http.server</div>
 <script>setInterval(()=>fetch('/version').then(r=>r.json()).then(d=>{if(d.latest)location.reload();}),3000);</script>
 </div></body></html>"""

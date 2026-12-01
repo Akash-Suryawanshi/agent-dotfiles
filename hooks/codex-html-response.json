@@ -1,0 +1,41 @@
+{
+  "description": "Global HTML delivery reminders and response check.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ~/.codex/hooks/html-response.py",
+            "timeout": 5,
+            "statusMessage": "Checking HTML response preferences"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ~/.codex/hooks/html-response.py",
+            "timeout": 5,
+            "statusMessage": "Checking HTML response preferences"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ~/.codex/hooks/html-response.py",
+            "timeout": 5,
+            "statusMessage": "Checking HTML response preferences"
+          }
+        ]
+      }
+    ]
+  }
+}
