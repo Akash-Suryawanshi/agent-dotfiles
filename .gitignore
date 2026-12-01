@@ -16,6 +16,7 @@
 !skills/
 !commands/
 !agents/
+!diary/
 
 # 3) Hard belt-and-suspenders denials.
 # Even if a future edit accidentally `git add`s these paths,
